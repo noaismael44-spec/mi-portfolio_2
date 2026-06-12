@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portafolio Profesional - Desarrollo Web y Sistemas">
+    <title>Noah | Portafolio Profesional</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Variables CSS para Modo Dark/Light */
+        :root[data-theme="dark"] {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --accent-color: #00f3ff;
+            --secondary-accent: #39ff14;
+            --card-bg: rgba(20, 20, 20, 0.8);
+            --border-color: rgba(0, 243, 255, 0.3);
+            --matrix-opacity: 0.15;
+            --nav-bg: rgba(5, 5, 5, 0.95);
+        }
+
+        :root[data-theme="light"] {
+            --bg-color: #f4f6f9;
+            --text-color: #1a1a1a;
+            --accent-color: #0056b3;
+            --secondary-accent: #28a745;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: rgba(0, 86, 179, 0.3);
+            --matrix-opacity: 0.08;
+            --nav-bg: rgba(244, 246, 249, 0.95);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* Canvas Matrix */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: var(--matrix-opacity);
+            transition: opacity 0.3s;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--nav-bg);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+        .navbar-brand, .nav-link {
+            color: var(--text-color) !important;
+            font-weight: bold;
+        }
+        .nav-link:hover {
+            color: var(--accent-color) !important;
+        }
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .theme-toggle:hover {
+            background: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        /* Secciones Generales */
+        section {
+            padding: 80px 0;
+        }
+        h1, h2, h3 {
+            color: var(--accent-color);
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.2);
+        }
+
+        /* Hero Section */
+        .hero-img {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 0 20px var(--border-color);
+            object-fit: cover;
+        }
+
+        /* Tarjetas */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px var(--border-color);
+        }
+        .tech-icon {
+            font-size: 2rem;
+            color: var(--secondary-accent);
+            margin-bottom: 10px;
+        }
+
+        /* Formularios */
+        .form-control {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+        .form-control:focus {
+            background-color: transparent;
+            border-color: var(--accent-color);
+            color: var(--text-color);
+            box-shadow: 0 0 8px var(--border-color);
+        }
+        .btn-submit {
+            background-color: dodgerblue;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-submit:hover {
+            background-color: #0056b3;
+            box-shadow: 0 0 10px dodgerblue;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--nav-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 30px 0;
+            text-align: center;
+        }
+        .social-icons a {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            margin: 0 10px;
+            transition: 0.3s;
+        }
+        .social-icons a:hover {
+            color: var(--secondary-accent);
+            text-shadow: 0 0 10px var(--secondary-accent);
+        }
+        .back-to-top {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">Portafolio Noa caminero</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fa-solid fa-bars" style="color: var(--accent-color);"></i>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#hero">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#stack">Tecnologías</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#proyectos">Proyectos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#experiencia">Experiencia</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#videos">Videos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+                    <li class="nav-item ms-3">
+                        <button id="themeToggle" class="theme-toggle">
+                            <i class="fa-solid fa-sun"></i> Light
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section id="hero" class="mt-5">
+        <div class="container">
+            <div class="row align-items-center flex-column-reverse flex-md-row">
+                <div class="col-md-8">
+                    <h1 class="display-4 fw-bold">Hola, soy Noah</h1>
+                    <h2 class="h4 mb-4">Estudiante de Ingeniería en Sistemas & 📊 Analista de Datos & 💾 Especialista en Bases de Datos</h2>
+                    <p class="lead">
+                        Apasionado por la gestión y análisis de datos, con interés en el diseño, administración y optimización de bases de datos y entornos de centros de datos. Enfocado en garantizar la disponibilidad, seguridad e integridad de la información mediante soluciones tecnológicas eficientes. Con conocimientos en SQL, modelado de datos, análisis de información y soporte a la toma de decisiones, comprometido con el aprendizaje continuo y la innovación tecnológica.
+                    </p>
+                    <a href="#proyectos" class="btn btn-outline-info mt-3"><i class="fa-solid fa-folder-open"></i> Ver Proyectos</a>
+                </div>
+                <div class="col-md-4 text-center mb-4 mb-md-0">
+                    <img src="img/foto_mia.png" alt="Foto_MIA" class="hero-img">
+                </div>
+            </div>
+        </div>
+    </section>
+
+   <section id="stack">
+    <div class="container text-center">
+        <h2 class="mb-5"><i class="fa-solid fa-database"></i> Stack Tecnológico</h2>
+
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-database tech-icon"></i>
+                    <h6>SQL Server</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-table tech-icon"></i>
+                    <h6>MySQL</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-brands fa-python tech-icon"></i>
+                    <h6>Python</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-chart-column tech-icon"></i>
+                    <h6>Power BI</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-file-excel tech-icon"></i>
+                    <h6>Excel</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-server tech-icon"></i>
+                    <h6>Data Center</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-network-wired tech-icon"></i>
+                    <h6>Redes</h6>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <div class="card p-3">
+                    <i class="fa-solid fa-cloud tech-icon"></i>
+                    <h6>Cloud</h6>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+    <section id="proyectos">
+        <div class="container">
+            <h2 class="text-center mb-5"><i class="fa-solid fa-code"></i> Proyectos Destacados</h2>
+            
+            <h3 class="h5 mb-4 border-bottom pb-2">Desarrollo Web</h3>
+            <div class="row g-4 mb-5">
+                <div class="col-md-4"><div class="card h-100"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfL-Leyd1Rp13h1HyEApEY-vFUt54iFN6Ycw&s" class="card-img-top" alt="Web 1"><div class="card-body"><h5 class="card-title">Proyecto Web 1</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPLsf6mCKkQ4Ns2IOGdnTL6oDQR4KNIAdUbw&s" class="card-img-top" alt="Web 2"><div class="card-body"><h5 class="card-title">Proyecto Web 2</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://i.ytimg.com/vi/ukiGFmZ32YA/maxresdefault.jpg" class="card-img-top" alt="Web 3"><div class="card-body"><h5 class="card-title">Proyecto Web 3</h5></div></div></div>
+            </div>
+
+            <h3 class="h5 mb-4 border-bottom pb-2">Aplicaciones</h3>
+            <div class="row g-4 mb-5">
+                <div class="col-md-4"><div class="card h-100"><img src="https://atomicwallet.io/images/wallets/cryptocurrency_bitcoin_wallet.webp" class="card-img-top" alt="App 1"><div class="card-body"><h5 class="card-title">App Móvil 1</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://images01.nicepagecdn.com/page/12/93/website-template-preview-1293170.jpg" class="card-img-top" alt="App 2"><div class="card-body"><h5 class="card-title">App Móvil 2</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://www.mitec.cz/wp/wp-content/uploads/2025/06/TMX_001.png" class="card-img-top" alt="App 3"><div class="card-body"><h5 class="card-title">App Móvil 3</h5></div></div></div>
+            </div>
+
+            <h3 class="h5 mb-4 border-bottom pb-2">Diseño UI/UX</h3>
+            <div class="row g-4">
+                <div class="col-md-4"><div class="card h-100"><img src="https://as2.ftcdn.net/jpg/02/75/03/05/1000_F_275030527_PNJeGbT0vASVdu5TXWLvqiIbGAwYUNFj.jpg" class="card-img-top" alt="Diseño 1"><div class="card-body"><h5 class="card-title">Concepto UI 1</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTooJuOvyQnfadbRxnHhJ-UMB-7cxXaNXPmng&s" class="card-img-top" alt="Diseño 2"><div class="card-body"><h5 class="card-title">Concepto UI 2</h5></div></div></div>
+                <div class="col-md-4"><div class="card h-100"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCK2HLpYJaBkuJKUqtmlSzNc9V7Ziw8U3wew&s" class="card-img-top" alt="Diseño 3"><div class="card-body"><h5 class="card-title">Concepto UI 3</h5></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experiencia">
+        <div class="container">
+            <h2 class="text-center mb-5"><i class="fa-solid fa-briefcase"></i> Experiencia Destacada</h2>
+            <div class="row justify-content-center g-4">
+                <div class="col-md-8">
+                    <div class="card p-4 mb-3">
+                        <h4 class="h5 text-info">Desarrollador Web - Proyecto Académico</h4>
+                        <p class="text-muted mb-2">Clínica Veterinaria | 2026</p>
+                        <p class="mb-0">Diseño e implementación de un sistema web frontend completo utilizando Bootstrap y JavaScript, enfocado en accesibilidad y diseño responsivo.</p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4 mb-3">
+                        <h4 class="h5 text-info">Desarrollador .NET MAUI</h4>
+                        <p class="text-muted mb-2">Proyectos Prácticos | 2025 - 2026</p>
+                        <p class="mb-0">Implementación de aplicaciones móviles con arquitectura de 3 capas y conexión a bases de datos SQL Server.</p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h4 class="h5 text-info">Creador de Portafolio Web</h4>
+                        <p class="text-muted mb-2">Proyecto Personal | 2026</p>
+                        <p class="mb-0">Desarrollo de entorno ciberpunk interactivo integrando manipulación del DOM, canvas de HTML5 y estructuración SEO.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="videos">
+        <div class="container">
+            <h2 class="text-center mb-5"><i class="fa-brands fa-youtube"></i> Contenido Audiovisual</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 p-2">
+                        <div class="ratio ratio-16x9">
+                            <iframe src="" title="YouTube video player" allowfullscreen></iframe>
+                        </div>
+                        <div class="card-body text-center p-2 mt-2">
+                            <h6 class="mb-0"><i class="fa-solid fa-play text-danger"></i> Tutorial: CRUD en .NET MAUI Parte 2</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-2">
+                        <div class="ratio ratio-16x9">
+                            <iframe src="" title="YouTube video player" allowfullscreen></iframe>
+                        </div>
+                        <div class="card-body text-center p-2 mt-2">
+                            <h6 class="mb-0"><i class="fa-solid fa-play text-danger"></i> Tutorial: CRUD en .NET MAUI Parte 3</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 p-2">
+                        <div class="ratio ratio-16x9">
+                            <iframe src="" title="YouTube video player" allowfullscreen></iframe>
+                        </div>
+                        <div class="card-body text-center p-2 mt-2">
+                            <h6 class="mb-0"><i class="fa-solid fa-play text-danger"></i> Proyecto: IA desde Cero con Gemini API</h6>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+        </div>
+    </section>
+
+    <section id="contacto">
+        <div class="container">
+            <h2 class="text-center mb-5"><i class="fa-solid fa-envelope"></i> Contáctame</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="card p-4">
+                        <form id="contactForm">
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fa-solid fa-user"></i> Nombre Completo</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fa-solid fa-at"></i> Correo Electrónico</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fa-solid fa-phone"></i> Teléfono</label>
+                                <input type="tel" class="form-control" id="phone">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label"><i class="fa-solid fa-comment"></i> Mensaje</label>
+                                <textarea class="form-control" id="message" rows="4" required></textarea>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-submit rounded-pill w-50">Enviar Mensaje</button>
+                            </div>
+                            <div id="formStatus" class="mt-3 text-center text-success d-none fw-bold">
+                                Mensaje enviado correctamente.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="social-icons mb-4">
+                <a href="https://www.linkedin.com/in//" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@Noa ismael" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                <a href="https://github.com/Noa" target="_blank"><i class="fa-brands fa-github"></i></a>
+                <a href="https://wa.me/18495716030" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="https://www.instagram.com/Ismael.Noah /" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.facebook.com/Noa ismael" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://twitter.com/" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+            </div>
+            <p class="mb-0 text-muted">&copy; 2026 Noah. Todos los derechos reservados.</p>
+            <a href="#hero" class="back-to-top"><i class="fa-solid fa-arrow-up"></i> Volver Arriba</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 1. Lógica del Modo Dark/Light
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlElement.setAttribute('data-theme', newTheme);
+            
+            if (newTheme === 'light') {
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> Dark';
+            } else {
+                themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> Light';
+            }
+        });
+
+        // 2. Efecto Matrix Canvas
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array.from({ length: columns }).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#0f0'; // Verde Hacker
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 50);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // 3. Simulación de Envío de Formulario
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Aquí iría la integración real con EmailJS:
+            // emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', this)
+            
+            const statusDiv = document.getElementById('formStatus');
+            statusDiv.classList.remove('d-none');
+            this.reset();
+            
+            setTimeout(() => {
+                statusDiv.classList.add('d-none');
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
